@@ -1,13 +1,16 @@
-// Starts the HTTP server
-require('dotenv').config();
+// Starts the HTTP server and the background hold sweeper
+const config = require('./config');
+const pool = require('./db');
 const { createApp } = require('./app');
+const { startSweeper } = require('./services/expiry');
 
-if (!process.env.JWT_SECRET || !process.env.DATABASE_URL) {
+if (!config.jwtSecret || !config.databaseUrl) {
   console.error('Missing JWT_SECRET or DATABASE_URL in environment');
   process.exit(1);
 }
 
-const port = process.env.PORT || 3000;
-createApp().listen(port, () => {
-  console.log(`Server running on http://localhost:${port}`);
+createApp().listen(config.port, () => {
+  console.log(`Event booking server running on http://localhost:${config.port}`);
+  console.log(`Holds last ${config.holdTtlSeconds}s, sweeper runs every ${config.sweepIntervalMs / 1000}s`);
 });
+startSweeper(pool, config.sweepIntervalMs);

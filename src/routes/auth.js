@@ -3,6 +3,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const pool = require('../db');
+const config = require('../config');
 const { HttpError } = require('../errors');
 const { requireAuth } = require('../middleware/auth');
 
@@ -10,11 +11,9 @@ const router = express.Router();
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function makeToken(user) {
-  return jwt.sign(
-    { sub: String(user.id), role: user.role, name: user.name },
-    process.env.JWT_SECRET,
-    { expiresIn: '12h' }
-  );
+  return jwt.sign({ sub: String(user.id), role: user.role, name: user.name }, config.jwtSecret, {
+    expiresIn: '12h',
+  });
 }
 
 function publicUser(u) {
@@ -29,8 +28,10 @@ router.post('/signup', async (req, res, next) => {
     const role = req.body.role === 'organiser' ? 'organiser' : 'user';
 
     if (!name || name.length > 100) throw new HttpError(400, 'Name is required (max 100 characters)');
-    if (!EMAIL_RE.test(email)) throw new HttpError(400, 'A valid email is required');
-    if (password.length < 8) throw new HttpError(400, 'Password must be at least 8 characters');
+    if (!EMAIL_RE.test(email) || email.length > 200) throw new HttpError(400, 'A valid email is required');
+    if (password.length < 8 || password.length > 72) {
+      throw new HttpError(400, 'Password must be 8 to 72 characters');
+    }
 
     const hash = await bcrypt.hash(password, 10);
 

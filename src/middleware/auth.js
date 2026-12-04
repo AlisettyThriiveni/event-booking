@@ -1,5 +1,6 @@
 // Checks the login token on protected routes
 const jwt = require('jsonwebtoken');
+const config = require('../config');
 const { HttpError } = require('../errors');
 
 function requireAuth(req, res, next) {
@@ -9,7 +10,9 @@ function requireAuth(req, res, next) {
     return next(new HttpError(401, 'Please log in'));
   }
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    const payload = jwt.verify(token, config.jwtSecret);
+    // The user id comes from the signed token, never from the request body,
+    // so nobody can act as another user (base for G4).
     req.user = { id: Number(payload.sub), role: payload.role, name: payload.name };
     next();
   } catch {
@@ -25,4 +28,3 @@ function requireOrganiser(req, res, next) {
 }
 
 module.exports = { requireAuth, requireOrganiser };
-
