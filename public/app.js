@@ -32,6 +32,11 @@ const I = {
   user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
   seat: '<svg viewBox="0 0 24 24"><path d="M6 11V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v5"/><path d="M4 11h16v5H4zM6 16v4M18 16v4"/></svg>',
   ticket: '<svg viewBox="0 0 24 24"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></svg>',
+  music: '<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+  code: '<svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>',
+  mic: '<svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>',
+  spark: '<svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></svg>',
+  sport: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a15 15 0 0 1 0 18M3 12h18M5.5 5.5c3 2 10 2 13 0M5.5 18.5c3-2 10-2 13 0"/></svg>',
   arrow: '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
   check: '<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>',
   hash: '<svg viewBox="0 0 24 24"><path d="M5 9h14M5 15h14M10 3 8 21M16 3l-2 18"/></svg>',
@@ -73,6 +78,17 @@ const dayOf = (iso) => new Date(iso).getDate();
 const longDate = (iso) => new Date(iso).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 const timeOf = (iso) => new Date(iso).toLocaleString('en-IN', { hour: 'numeric', minute: '2-digit' });
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+// Picks a category and artwork from the event name (display only)
+function category(ev) {
+  const t = `${ev.name} ${ev.venue}`.toLowerCase();
+  if (/cultural|carnival/.test(t)) return { label: 'Festival', icon: I.spark };
+  if (/music|concert|night|dj|band|sunburn|singer|live/.test(t)) return { label: 'Music', icon: I.music };
+  if (/workshop|hackathon|code|coding|ai|tech|dev|bootcamp|lab/.test(t)) return { label: 'Tech', icon: I.code };
+  if (/talk|conference|summit|startup|seminar|meetup|networking|lecture/.test(t)) return { label: 'Talk', icon: I.mic };
+  if (/cricket|football|match|sports|marathon|run|tournament/.test(t)) return { label: 'Sports', icon: I.sport };
+  if (/fest|festival|cultural|carnival|celebration|party/.test(t)) return { label: 'Festival', icon: I.spark };
+  return { label: 'Event', icon: I.ticket };
+}
 const isFast = (ev) => ev.available > 0 && ev.available <= Math.max(3, ev.capacity * 0.2);
 
 // One idempotency key per booking, reused if the confirm is retried (G3)
@@ -292,7 +308,9 @@ function eventCard(ev) {
       <div class="cover ${grad(ev.id)}">
         <div class="date-tile"><span class="m">${monthOf(ev.starts_at)}</span><span class="d">${dayOf(ev.starts_at)}</span></div>
         ${tag}
-        <span class="big-icon">${I.ticket}</span>
+        <span class="rings"></span>
+        <span class="big-icon">${category(ev).icon}</span>
+        <span class="cat">${category(ev).label}</span>
       </div>
       <div class="ev-body">
         <h3>${esc(ev.name)}</h3>
@@ -425,6 +443,7 @@ function renderEventDetail(ev, books, seats) {
   $('#event-detail').innerHTML = `
     <button class="close" data-close aria-label="Close">×</button>
     <div class="ed-cover ${grad(ev.id)}">
+      <span class="big-icon">${category(ev).icon}</span>
       ${!ev.available ? '<span class="tag sold">Sold out</span>' : isFast(ev) ? '<span class="tag fast">🔥 Filling fast</span>' : '<span class="tag">Open for booking</span>'}
       <h2>${esc(ev.name)}</h2>
       <div class="facts">
