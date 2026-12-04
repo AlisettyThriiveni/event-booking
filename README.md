@@ -3,7 +3,7 @@
 A ticket-booking backend for events where seats are limited and many people try to book at the same instant.
 A user **holds** seats for a short time (2 minutes by default), then **confirms** the hold. Holds that are not confirmed expire and the seats go back on sale. The database guarantees that a seat is never sold twice.
 
-- **Live URL:** `https://<your-app>.onrender.com`  (health check: `/api/health`)
+- **Live URL:** https://seatrush-19an.onrender.com  (health check: `/api/health`)
 - **Stack:** Node.js 18+, Express, PostgreSQL (Neon), `pg`, JWT auth, bcrypt
 - A web UI (served at `/`): landing page, live event list with search/filters, a **live seat map** per event, hold countdown, one-tap confirm, and a My Tickets page.
 
