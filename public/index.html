@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SeatRush - Book event seats live</title>
+  <meta name="description" content="Discover events and book seats live. Seats are held for you, confirmed in one tap, and never sold twice.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%234f46e5'/%3E%3Cpath d='M6 8h12v2a2 2 0 0 0 0 4v2H6v-2a2 2 0 0 0 0-4z' fill='white'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- ================= NAVBAR ================= -->
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#" data-go="home" aria-label="SeatRush home">
+        <span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></svg></span>
+        <span>Seat<b>Rush</b></span>
+      </a>
+      <nav class="nav-links" id="nav-links">
+        <a href="#" data-go="home" class="nl active">Home</a>
+        <a href="#events" data-go="events" class="nl">Events</a>
+        <a href="#" data-go="tickets" class="nl auth-only hidden">My Tickets</a>
+        <a href="#how" data-go="how" class="nl">How it works</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn ghost-light guest-only" data-auth="login">Log in</button>
+        <button class="btn light guest-only" data-auth="signup">Register</button>
+        <button class="btn light org-only hidden" id="host-btn">＋ Host event</button>
+        <div class="user auth-only hidden">
+          <span class="avatar" id="avatar">T</span>
+          <div class="user-text"><b id="user-name"></b><small id="user-role"></small></div>
+          <button class="icon-btn" id="logout" title="Log out" aria-label="Log out">
+            <svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= HOME ================= -->
+  <main id="home-view">
+    <section class="hero">
+      <div class="hero-glow"></div>
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <span class="eyebrow"><i class="dot"></i> Live seat booking</span>
+          <h1>Discover events.<br><span class="grad">Grab your seat</span><br>before it's gone.</h1>
+          <p class="lead">Tech fests, concerts and workshops. Hold seats for two minutes, confirm in one tap, and never lose your seat to someone else.</p>
+          <div class="hero-cta">
+            <a class="btn primary lg" href="#events" data-go="events">Explore events
+              <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <button class="btn ghost-light lg" id="hero-host">Host an event</button>
+          </div>
+          <div class="hero-stats">
+            <div><b id="stat-events">0</b><span>Upcoming events</span></div>
+            <div><b id="stat-seats">0</b><span>Seats available now</span></div>
+            <div><b>0</b><span>Double bookings, ever</span></div>
+          </div>
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+          <div class="ticket t-back"></div>
+          <div class="ticket t-front">
+            <div class="t-main">
+              <span class="t-label">ADMIT ONE</span>
+              <span class="t-title" id="art-title">Your next event</span>
+              <span class="t-sub" id="art-sub">Pick a seat · Hold · Confirm</span>
+              <div class="t-row">
+                <div><small>SEAT</small><b>A-07</b></div>
+                <div><small>HOLD</small><b>2:00</b></div>
+                <div><small>STATUS</small><b class="ok">✓ Yours</b></div>
+              </div>
+            </div>
+            <div class="t-stub"><div class="barcode"></div><span>SEATRUSH</span></div>
+          </div>
+          <div class="float-chip c1"><i class="live-dot"></i> <span id="art-live">Seats updating live</span></div>
+          <div class="float-chip c2">🔒 Never sold twice</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="features wrap">
+      <div class="feature">
+        <span class="f-icon i1"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>
+        <div><b>Instant hold</b><p>Seats are locked for you for 2 minutes while you decide.</p></div>
+      </div>
+      <div class="feature">
+        <span class="f-icon i2"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.5 3 8 7 9 4-1 7-4.5 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+        <div><b>Never double-booked</b><p>Every seat belongs to exactly one person, guaranteed by the database.</p></div>
+      </div>
+      <div class="feature">
+        <span class="f-icon i3"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></span>
+        <div><b>Auto release</b><p>Unconfirmed holds expire and seats go straight back on sale.</p></div>
+      </div>
+    </section>
+
+    <!-- ===== Events ===== -->
+    <section class="events-section wrap" id="events">
+      <div class="sec-head">
+        <div>
+          <span class="kicker">Find your experience</span>
+          <h2>Upcoming events</h2>
+          <p class="muted">Seat counts update live. Open an event to see its seat map.</p>
+        </div>
+        <div class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search" type="search" placeholder="Search events or venues" aria-label="Search events">
+        </div>
+      </div>
+      <div class="chips" id="filters">
+        <button class="chip active" data-filter="all">All events</button>
+        <button class="chip" data-filter="open">Seats available</button>
+        <button class="chip" data-filter="fast">Filling fast</button>
+        <button class="chip" data-filter="soldout">Sold out</button>
+        <span class="live-pill"><i class="live-dot"></i> Live</span>
+      </div>
+      <div id="event-grid" class="event-grid"></div>
+    </section>
+
+    <!-- ===== How it works ===== -->
+    <section class="how wrap" id="how">
+      <span class="kicker">Simple &amp; fair</span>
+      <h2>How it works</h2>
+      <div class="steps">
+        <div class="step"><span class="num">1</span><b>Pick an event</b><p>Browse upcoming events and open the live seat map.</p></div>
+        <div class="step"><span class="num">2</span><b>Hold your seats</b><p>Choose how many seats. They are locked for you for 2 minutes.</p></div>
+        <div class="step"><span class="num">3</span><b>Confirm</b><p>Confirm once - even if you tap twice or the network retries, you get one booking.</p></div>
+        <div class="step"><span class="num">4</span><b>Enjoy the show</b><p>Your ticket lives in My Tickets. Cancel anytime to free the seats.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= MY TICKETS ================= -->
+  <main id="tickets-view" class="hidden">
+    <section class="page-head">
+      <div class="wrap">
+        <span class="kicker light">Your account</span>
+        <h1>My tickets</h1>
+        <p>Confirm active holds before their timer ends. Confirmed tickets can be cancelled anytime.</p>
+      </div>
+    </section>
+    <section class="wrap tickets-wrap">
+      <div class="chips" id="ticket-filters">
+        <button class="chip active" data-tf="all">All</button>
+        <button class="chip" data-tf="CONFIRMED">Confirmed</button>
+        <button class="chip" data-tf="HELD">Active holds</button>
+        <button class="chip" data-tf="ended">Cancelled &amp; expired</button>
+      </div>
+      <div id="tickets"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a class="brand dark" href="#" data-go="home"><span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/></svg></span><span>Seat<b>Rush</b></span></a>
+      <p>Live event seat booking · Node.js, Express &amp; PostgreSQL · Snovasys Fresher Hiring Challenge 2026</p>
+    </div>
+  </footer>
+
+  <!-- ================= ACTIVE HOLD BAR ================= -->
+  <div id="hold-bar" class="hold-bar hidden" role="status"></div>
+
+  <!-- ================= MODALS ================= -->
+  <div id="modal-auth" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="modal-card narrow">
+      <button class="close" data-close aria-label="Close">×</button>
+      <div class="auth-head">
+        <span class="brand-mark big"><svg viewBox="0 0 24 24"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/></svg></span>
+        <h2 id="auth-title">Welcome back</h2>
+        <p class="muted" id="auth-sub">Log in to hold and book seats.</p>
+      </div>
+      <div class="switch">
+        <button id="tab-login" class="active">Log in</button>
+        <button id="tab-signup">Register</button>
+      </div>
+      <form id="auth-form">
+        <label id="name-row" class="hidden">Full name <input name="name" maxlength="100" placeholder="Your name"></label>
+        <label>Email <input name="email" type="email" required placeholder="you@example.com" autocomplete="email"></label>
+        <label>Password <input name="password" type="password" minlength="8" required placeholder="At least 8 characters" autocomplete="current-password"></label>
+        <div id="role-row" class="hidden role-pick">
+          <span>I want to</span>
+          <label class="role"><input type="radio" name="role" value="user" checked><span><b>🎟️ Book seats</b><small>Attend events</small></span></label>
+          <label class="role"><input type="radio" name="role" value="organiser"><span><b>🎤 Host events</b><small>Create &amp; publish</small></span></label>
+        </div>
+        <button type="submit" class="btn primary block" id="auth-submit">Log in</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-host" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="host-title">
+    <div class="modal-card narrow">
+      <button class="close" data-close aria-label="Close">×</button>
+      <h2 id="host-title">Host a new event</h2>
+      <p class="muted">Seats are numbered automatically from 1 to the capacity.</p>
+      <form id="host-form">
+        <label>Event name <input name="name" required maxlength="200" placeholder="KSRM Tech Fest 2026"></label>
+        <label>Venue <input name="venue" maxlength="200" placeholder="Main Auditorium, Kadapa"></label>
+        <div class="two">
+          <label>Starts at <input name="starts_at" type="datetime-local" required></label>
+          <label>Seats <input name="capacity" type="number" min="1" max="5000" required placeholder="100"></label>
+        </div>
+        <button class="btn primary block" type="submit">Publish event</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-event" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card wide" id="event-detail"></div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="alert"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
